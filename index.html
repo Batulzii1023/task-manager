@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager Pro - Enterprise Edition</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#2563EB">
+    <style id="custom-styles">
+        :root {
+            --primary: #2563EB;
+            --primary-dark: #1E40AF;
+            --secondary: #10B981;
+            --accent: #F59E0B;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --success: #10B981;
+            --dark: #111827;
+            --medium: #374151;
+            --light: #F3F4F6;
+            --border: #E5E7EB;
+            --text: #1F2937;
+            --text-light: #6B7280;
+            --bg: #FFFFFF;
+            
+            /* Customizable by admin */
+            --sidebar-bg: var(--dark);
+            --sidebar-text: #FFFFFF;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-family-heading: 'Inter', serif;
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Layout */
+        .app {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            transition: transform 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--font-family-heading);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .user-info {
+            margin-top: 16px;
+            padding: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .user-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .user-role {
+            color: rgba(255,255,255,0.7);
+            font-size: 12px;
+        }
+
+        .nav {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 8px;
+            padding: 0 16px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-badge {
+            margin-left: auto;
+            background: var(--danger);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .sidebar-footer {
+            padding: 16px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .topbar {
+            height: 64px;
+            background: white;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        .topbar-title {
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--font-family-heading);
+        }
+
+        .topbar-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 32px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-family: var(--font-family);
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--light);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 13px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            font-family: var(--font-family-heading);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        /* Form */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-input,
+        .form-textarea,
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: var(--font-family);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Table */
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .table th {
+            background: var(--light);
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+
+        .table tr:hover {
+            background: var(--light);
+        }
+
+        /* Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-draft { background: #FEF3C7; color: #92400E; }
+        .badge-submitted { background: #DBEAFE; color: #1E40AF; }
+        .badge-approved { background: #D1FAE5; color: #065F46; }
+        .badge-rejected { background: #FEE2E2; color: #991B1B; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .modal-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 700;
+            font-family: var(--font-family-heading);
+        }
+
+        .modal-close {
+            background: var(--light);
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-footer {
+            padding: 24px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 16px;
+            padding: 48px;
+            max-width: 450px;
+            width: 100%;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .login-logo-icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: var(--font-family-heading);
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .demo-accounts {
+            margin-top: 32px;
+            padding: 24px;
+            background: var(--light);
+            border-radius: 12px;
+        }
+
+        .demo-title {
+            font-weight: 600;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+
+        .demo-account {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .demo-account:hover {
+            border-color: var(--primary);
+        }
+
+        /* UI Editor Styles */
+        .editor-panel {
+            position: fixed;
+            right: -400px;
+            top: 0;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            z-index: 2000;
+            transition: right 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .editor-panel.active {
+            right: 0;
+        }
+
+        .editor-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .editor-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .editor-section {
+            margin-bottom: 32px;
+        }
+
+        .editor-section-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 16px;
+            color: var(--text);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .color-picker-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .color-picker {
+            width: 50px;
+            height: 40px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .color-label {
+            flex: 1;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            color: #065F46;
+            border: 1px solid #10B981;
+        }
+
+        .alert-error {
+            background: #FEE2E2;
+            color: #991B1B;
+            border: 1px solid #EF4444;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                z-index: 100;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .topbar {
+                padding: 0 16px;
+            }
+
+            .content {
+                padding: 16px;
+            }
+
+            .editor-panel {
+                width: 100%;
+                right: -100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-screen">
+        <div class="login-box">
+            <div class="login-logo">
+                <div class="login-logo-icon" id="login-logo-display">📊</div>
+                <h1 class="login-title" id="login-title-display">Task Manager Pro</h1>
+                <p class="login-subtitle">Төлөвлөгөө ба Тайлангийн Систем</p>
+            </div>
+
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label class="form-label">Нэвтрэх нэр</label>
+                    <input type="text" class="form-input" id="login-username" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Нууц үг</label>
+                    <input type="password" class="form-input" id="login-password" required>
+                </div>
+
+                <div id="login-error"></div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    Нэвтрэх
+                </button>
+            </form>
+
+            <div class="demo-accounts">
+                <div class="demo-title">Туршилтын эрхүүд:</div>
+                <div class="demo-account" onclick="quickLogin('admin', 'admin123')">
+                    <div>
+                        <strong>👑 Админ</strong>
+                        <div style="font-size: 12px; color: var(--text-light);">admin / admin123</div>
+                    </div>
+                    <span class="badge badge-approved">Бүрэн эрх</span>
+                </div>
+                <div class="demo-account" onclick="quickLogin('supervisor', 'super123')">
+                    <div>
+                        <strong>👔 Ахлах ажилтан</strong>
+                        <div style="font-size: 12px; color: var(--text-light);">supervisor / super123</div>
+                    </div>
+                    <span class="badge badge-submitted">Хянах эрх</span>
+                </div>
+                <div class="demo-account" onclick="quickLogin('employee', 'emp123')">
+                    <div>
+                        <strong>👤 Ажилтан</strong>
+                        <div style="font-size: 12px; color: var(--text-light);">employee / emp123</div>
+                    </div>
+                    <span class="badge badge-draft">Үндсэн эрх</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="main-app" class="app" style="display: none;">
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon" id="app-logo-icon">📊</span>
+                    <span id="app-title">Task Manager Pro</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-name" id="current-user-name"></div>
+                    <div class="user-role" id="current-user-role"></div>
+                </div>
+            </div>
+
+            <div class="nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Үндсэн</div>
+                    <div class="nav-item active" onclick="navigateTo('dashboard')">
+                        <span>🏠</span>
+                        <span>Хянах самбар</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('plans')">
+                        <span>📋</span>
+                        <span>Төлөвлөгөө</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('reports')">
+                        <span>📊</span>
+                        <span>Тайлан</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('approvals')">
+                        <span>✓</span>
+                        <span>Батлах</span>
+                        <span class="nav-badge" id="approval-badge">0</span>
+                    </div>
+                </div>
+
+                <div class="nav-section" id="admin-section" style="display: none;">
+                    <div class="nav-section-title">Удирдлага</div>
+                    <div class="nav-item" onclick="navigateTo('users')">
+                        <span>👥</span>
+                        <span>Хэрэглэгч</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('departments')">
+                        <span>🏢</span>
+                        <span>Хэлтэс</span>
+                    </div>
+                    <div class="nav-item" onclick="toggleUIEditor()">
+                        <span>🎨</span>
+                        <span>UI Editor</span>
+                    </div>
+                    <div class="nav-item" onclick="navigateTo('audit')">
+                        <span>📜</span>
+                        <span>Audit лог</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="logout()">
+                    <span>🚪</span>
+                    <span>Гарах</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                    <div class="topbar-title" id="page-title">Хянах самбар</div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="btn btn-secondary btn-sm">
+                        <span>❓</span>
+                        <span>Тусламж</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="content" id="main-content"></div>
+        </div>
+    </div>
+
+    <!-- UI Editor Panel -->
+    <div class="editor-panel" id="ui-editor">
+        <div class="editor-header">
+            <h3 style="font-weight: 700;">🎨 UI Editor</h3>
+            <button class="btn btn-sm btn-secondary" onclick="toggleUIEditor()">Хаах</button>
+        </div>
+        <div class="editor-body">
+            <div class="editor-section">
+                <div class="editor-section-title">Лого ба Нэр</div>
+                <div class="form-group">
+                    <label class="form-label">Лого (Emoji эсвэл текст)</label>
+                    <input type="text" class="form-input" id="edit-logo" value="📊" 
+                           oninput="updateLogo(this.value)" maxlength="4">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Системийн нэр</label>
+                    <input type="text" class="form-input" id="edit-title" value="Task Manager Pro"
+                           oninput="updateTitle(this.value)">
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="editor-section-title">Өнгөний сонголт</div>
+                <div class="color-picker-group">
+                    <input type="color" class="color-picker" id="color-primary" value="#2563EB"
+                           onchange="updateColor('primary', this.value)">
+                    <span class="color-label">Үндсэн өнгө</span>
+                </div>
+                <div class="color-picker-group">
+                    <input type="color" class="color-picker" id="color-secondary" value="#10B981"
+                           onchange="updateColor('secondary', this.value)">
+                    <span class="color-label">Нэмэлт өнгө</span>
+                </div>
+                <div class="color-picker-group">
+                    <input type="color" class="color-picker" id="color-sidebar" value="#111827"
+                           onchange="updateColor('sidebar-bg', this.value)">
+                    <span class="color-label">Sidebar өнгө</span>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="editor-section-title">Загвар</div>
+                <div class="form-group">
+                    <label class="form-label">Булангийн радиус (px)</label>
+                    <input type="range" class="form-input" id="border-radius" 
+                           min="0" max="24" value="12" step="2"
+                           oninput="updateBorderRadius(this.value)">
+                    <div style="text-align: center; margin-top: 8px; color: var(--text-light);">
+                        <span id="radius-value">12</span>px
+                    </div>
+                </div>
+            </div>
+
+            <div class="editor-section">
+                <div class="editor-section-title">Хадгалах</div>
+                <button class="btn btn-success" style="width: 100%;" onclick="saveUISettings()">
+                    💾 Өөрчлөлт хадгалах
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; margin-top: 12px;" onclick="resetUISettings()">
+                    🔄 Анхдагш болгох
+                </button>
+            </div>
+
+            <div class="alert alert-success" id="save-success" style="display: none;">
+                ✓ Амжилттай хадгалагдлаа!
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
